@@ -18,6 +18,9 @@ import {
   signInWithEmailAndPassword,
 } from 'firebase/auth';
 import { setDoc, doc, serverTimestamp } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
   mode: 'login' | 'register';
@@ -52,6 +55,7 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
     formState: { errors },
     watch,
     setValue,
+    reset,
   } = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -60,6 +64,11 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
       ...(mode === 'register' && { name: '', role: 'client' }),
     },
   });
+
+  // Reset form when mode changes
+  React.useEffect(() => {
+    reset();
+  }, [mode, reset]);
 
   const role = mode === 'register' ? watch('role' as 'role') : undefined;
 
@@ -73,20 +82,36 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
           data.password
         );
         const user = userCredential.user;
+        const userDocRef = doc(firestore, 'users', user.uid);
+        
+        const newUserProfile = {
+            id: user.uid,
+            userType: data.role,
+            firstName: data.name.split(' ')[0] || '',
+            lastName: data.name.split(' ').slice(1).join(' ') || '',
+            email: user.email,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            phoneNumber: '',
+            companyName: '',
+            rating: 0,
+            reviews: 0,
+        };
 
         // Save user profile to Firestore
-        await setDoc(doc(firestore, 'users', user.uid), {
-          id: user.uid,
-          userType: data.role,
-          firstName: data.name.split(' ')[0] || '',
-          lastName: data.name.split(' ').slice(1).join(' ') || '',
-          email: user.email,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-          // Add other fields from your 'User' entity in backend.json with default values
-          phoneNumber: '',
-          companyName: '',
-        });
+        await setDoc(userDocRef, newUserProfile)
+         .catch((error) => {
+            errorEmitter.emit(
+              'permission-error',
+              new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'create',
+                requestResourceData: newUserProfile
+              })
+            );
+            // Re-throw to be caught by the outer try-catch
+            throw error;
+         });
         
       } else {
         await signInWithEmailAndPassword(auth, data.email, data.password);

@@ -1,14 +1,16 @@
 'use client';
-import { users as allUsers } from "@/lib/data";
 import type { UserRole } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Mail, Star, Briefcase, Shield, HardHat, Award } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useUser } from "@/firebase";
+import { useUser, useDoc, useMemoFirebase } from "@/firebase";
+import { doc, getFirestore } from 'firebase/firestore';
 import type { User as AppUser } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const getInitials = (name: string) => {
+    if (!name) return '';
     return name.split(" ").map((n) => n[0]).join("");
 };
 
@@ -33,21 +35,39 @@ const RoleIcon = ({ role }: { role: UserRole }) => {
 
 export default function ProfilePage() {
     const { user, isUserLoading } = useUser();
+    const firestore = useFirestore();
 
-    if (isUserLoading) {
+    const userDocRef = useMemoFirebase(() => {
+        if (!user) return null;
+        return doc(firestore, 'users', user.uid);
+    }, [user, firestore]);
+
+    const { data: userProfile, isLoading: isProfileLoading } = useDoc<any>(userDocRef);
+
+    if (isUserLoading || isProfileLoading) {
         return (
-             <Card>
-                <CardHeader>
-                    <CardTitle>Cargando Perfil...</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-center text-muted-foreground py-12">Cargando información del usuario...</p>
-                </CardContent>
-            </Card>
+             <div className="max-w-4xl mx-auto">
+                <Card>
+                    <CardHeader className="text-center">
+                        <div className="inline-block mx-auto mb-4">
+                           <Skeleton className="h-24 w-24 rounded-full" />
+                        </div>
+                        <Skeleton className="h-8 w-48 mx-auto" />
+                        <Skeleton className="h-5 w-32 mx-auto" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="border-t pt-6 space-y-4">
+                            <Skeleton className="h-6 w-full" />
+                            <Skeleton className="h-6 w-full" />
+                            <Skeleton className="h-6 w-full" />
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
         )
     }
 
-    if (!user) {
+    if (!user || !userProfile) {
         return (
             <Card>
                 <CardHeader>
@@ -60,15 +80,14 @@ export default function ProfilePage() {
         );
     }
     
-    // TODO: Fetch from Firestore. Using mock data for now.
-    const appUser: AppUser = allUsers.find(u => u.email === user.email) || {
+    const appUser: AppUser = {
         id: user.uid,
-        name: user.email || "Nuevo Usuario",
+        name: `${userProfile.firstName} ${userProfile.lastName}`,
         email: user.email!,
-        avatarUrl: '',
-        role: user.email?.includes('driver') ? 'driver' : 'client', // simple logic for now
-        rating: 0,
-        reviews: 0,
+        avatarUrl: userProfile.avatarUrl || `https://i.pravatar.cc/150?u=${user.uid}`,
+        role: userProfile.userType as UserRole,
+        rating: userProfile.rating || 0,
+        reviews: userProfile.reviews || 0,
     };
 
 

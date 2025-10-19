@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/com
 import { Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
     pending: 'outline',
@@ -27,17 +28,27 @@ export default function MyFreightsPage() {
     const { user, isUserLoading } = useUser();
 
     if (isUserLoading) {
-        return <p>Cargando...</p>;
+        return (
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-8 w-48" />
+                    <Skeleton className="h-4 w-64" />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Skeleton className="h-20 w-full" />
+                    <Skeleton className="h-20 w-full" />
+                    <Skeleton className="h-20 w-full" />
+                </CardContent>
+            </Card>
+        );
     }
 
     if (!user) {
         return <p>Por favor, inicia sesión para ver tus cargas.</p>;
     }
 
-    // TODO: Fetch from Firestore. Using mock data for now.
-    // Find the app user from mock data based on email
-    const appUser = allUsers.find(u => u.email === user.email);
-    const clientFreights = appUser ? allFreights.filter((f) => f.clientId === appUser.id) : [];
+    // TODO: Fetch freights from Firestore where clientId === user.uid
+    const clientFreights = allFreights.filter((f) => f.clientId === user.uid);
 
     return (
         <Card>
@@ -80,7 +91,14 @@ export default function MyFreightsPage() {
                         })}
                     </div>
                 ) : (
-                    <p className="text-center text-muted-foreground py-12">Aún no has publicado ninguna carga.</p>
+                     <div className="text-center text-muted-foreground py-12">
+                        <Truck className="mx-auto h-12 w-12 text-gray-400" />
+                        <h3 className="mt-2 text-sm font-medium">Aún no has publicado ninguna carga</h3>
+                        <p className="mt-1 text-sm text-gray-500">Publica tu primera carga para empezar a recibir ofertas.</p>
+                        <Button asChild className="mt-4">
+                            <Link href="/freight/new">Publicar Nueva Carga</Link>
+                        </Button>
+                    </div>
                 )}
             </CardContent>
         </Card>

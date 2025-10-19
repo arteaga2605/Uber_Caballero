@@ -29,6 +29,7 @@ type AppSidebarProps = {
 };
 
 const getInitials = (name: string) => {
+  if (!name) return '';
   return name
     .split(' ')
     .map((n) => n[0])
@@ -64,7 +65,7 @@ const roleTranslations: { [key: string]: string } = {
 
 
 export function AppSidebar({ user }: AppSidebarProps) {
-  const items = navItems[user.role];
+  const items = navItems[user.role] || [];
 
   const RoleIcon = {
     admin: Shield,
@@ -101,7 +102,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
           <div className="flex flex-col overflow-hidden">
             <span className="truncate font-semibold">{user.name}</span>
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <RoleIcon className="size-3" />
+              {RoleIcon && <RoleIcon className="size-3" />}
               <span className="capitalize">{roleTranslations[user.role]}</span>
             </div>
           </div>

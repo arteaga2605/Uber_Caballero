@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 function AuthGuard({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
-  const firestore = getFirestore();
+  const firestore = useFirestore();
 
   const userDocRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -61,7 +61,7 @@ function AuthGuard({ children }: { children: ReactNode }) {
       id: user.uid,
       name: `${userProfile.firstName} ${userProfile.lastName}`,
       email: user.email!,
-      avatarUrl: userProfile.avatarUrl || '',
+      avatarUrl: userProfile.avatarUrl || `https://i.pravatar.cc/150?u=${user.uid}`,
       role: userProfile.userType as UserRole,
       rating: userProfile.rating || 0,
       reviews: userProfile.reviews || 0,
