@@ -2,7 +2,8 @@
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useUser, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, getFirestore } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { Header } from '@/components/layout/header';
@@ -15,12 +16,11 @@ function AuthGuard({ children }: { children: ReactNode }) {
   const firestore = useFirestore();
 
   const userDocRef = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user?.uid || !firestore) return null;
     return doc(firestore, 'users', user.uid);
-  }, [user, firestore]);
+  }, [user?.uid, firestore]);
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<any>(userDocRef);
-
 
   if (isUserLoading || (user && isProfileLoading)) {
     return (
@@ -39,24 +39,19 @@ function AuthGuard({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    redirect('/');
+    return redirect('/');
   }
   
   if (!userProfile) {
-    // This can happen if the user is authenticated but their profile document doesn't exist yet
-    // or failed to load. We can show a loading/error state or redirect.
     console.error("Error: User authenticated but profile not found in Firestore.");
-    // You could redirect to a profile creation page or show an error.
      return (
-        <div className="flex h-screen w-screen items-center justify-center">
-            <div>
-                <p>No se pudo cargar tu perfil. Intenta recargar la página.</p>
-            </div>
+        <div className="flex h-screen w-screen flex-col items-center justify-center gap-4">
+            <p>No se pudo cargar tu perfil. Esto puede ocurrir si el registro no se completó.</p>
+            <p className="text-sm text-muted-foreground">Intenta recargar la página o volver a iniciar sesión.</p>
         </div>
     );
   }
 
-  // Adapt Firestore data to AppUser type
   const appUser: AppUser = {
       id: user.uid,
       name: `${userProfile.firstName} ${userProfile.lastName}`,

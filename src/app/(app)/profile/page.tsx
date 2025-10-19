@@ -5,9 +5,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Mail, Star, Briefcase, Shield, HardHat, Award } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useUser, useDoc, useMemoFirebase } from "@/firebase";
-import { doc, getFirestore } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 import type { User as AppUser } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { redirect } from 'next/navigation';
 
 const getInitials = (name: string) => {
     if (!name) return '';
@@ -38,13 +40,13 @@ export default function ProfilePage() {
     const firestore = useFirestore();
 
     const userDocRef = useMemoFirebase(() => {
-        if (!user) return null;
+        if (!user?.uid || !firestore) return null;
         return doc(firestore, 'users', user.uid);
-    }, [user, firestore]);
+    }, [user?.uid, firestore]);
 
     const { data: userProfile, isLoading: isProfileLoading } = useDoc<any>(userDocRef);
 
-    if (isUserLoading || isProfileLoading) {
+    if (isUserLoading || (user && isProfileLoading)) {
         return (
              <div className="max-w-4xl mx-auto">
                 <Card>
@@ -67,7 +69,12 @@ export default function ProfilePage() {
         )
     }
 
-    if (!user || !userProfile) {
+    if (!user) {
+        redirect('/');
+        return null;
+    }
+
+    if (!userProfile) {
         return (
             <Card>
                 <CardHeader>
@@ -118,7 +125,7 @@ export default function ProfilePage() {
                             <Star className="h-5 w-5 text-muted-foreground" />
                             <span className="text-muted-foreground">Calificación:</span>
                             <div className="flex items-center gap-1">
-                               <span className="font-medium">{appUser.rating} / 5</span> 
+                               <span className="font-medium">{appUser.rating.toFixed(1)} / 5</span> 
                                <span className="text-sm text-muted-foreground">({appUser.reviews} reseñas)</span>
                             </div>
                         </div>

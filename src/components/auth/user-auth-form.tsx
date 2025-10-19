@@ -65,7 +65,6 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
     },
   });
 
-  // Reset form when mode changes
   React.useEffect(() => {
     reset();
   }, [mode, reset]);
@@ -84,21 +83,20 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
         const user = userCredential.user;
         const userDocRef = doc(firestore, 'users', user.uid);
         
+        const [firstName, ...lastNameParts] = data.name.split(' ');
+        const lastName = lastNameParts.join(' ');
+
         const newUserProfile = {
-            id: user.uid,
             userType: data.role,
-            firstName: data.name.split(' ')[0] || '',
-            lastName: data.name.split(' ').slice(1).join(' ') || '',
+            firstName: firstName || '',
+            lastName: lastName || '',
             email: user.email,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
-            phoneNumber: '',
-            companyName: '',
             rating: 0,
             reviews: 0,
         };
 
-        // Save user profile to Firestore
         await setDoc(userDocRef, newUserProfile)
          .catch((error) => {
             errorEmitter.emit(
@@ -109,7 +107,6 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
                 requestResourceData: newUserProfile
               })
             );
-            // Re-throw to be caught by the outer try-catch
             throw error;
          });
         
@@ -117,6 +114,7 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
         await signInWithEmailAndPassword(auth, data.email, data.password);
       }
       router.push('/dashboard');
+      router.refresh(); 
     } catch (error: any) {
       console.error('Authentication error:', error);
       toast({

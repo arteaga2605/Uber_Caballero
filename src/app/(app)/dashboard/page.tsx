@@ -5,7 +5,8 @@ import ClientDashboard from '@/components/dashboard/client-dashboard';
 import DriverDashboard from '@/components/dashboard/driver-dashboard';
 import { useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { redirect } from 'next/navigation';
-import { doc, getFirestore } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { User as AppUser } from '@/lib/types';
 
@@ -14,13 +15,13 @@ export default function DashboardPage() {
   const firestore = useFirestore();
 
   const userDocRef = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user?.uid || !firestore) return null;
     return doc(firestore, 'users', user.uid);
-  }, [user, firestore]);
+  }, [user?.uid, firestore]);
   
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<any>(userDocRef);
 
-  if (isUserLoading || isProfileLoading) {
+  if (isUserLoading || (user && isProfileLoading)) {
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
@@ -38,12 +39,13 @@ export default function DashboardPage() {
   }
 
   if (!user) {
+    // This case should be handled by the layout, but as a fallback:
     redirect('/');
+    return null;
   }
 
   if (!userProfile) {
-    // Handle case where user is authenticated but profile is not found
-    return <div>Error: Perfil de usuario no encontrado.</div>
+    return <div>Error: Perfil de usuario no encontrado. Por favor, intenta iniciar sesión de nuevo.</div>
   }
 
   const appUser: AppUser = {
@@ -65,7 +67,6 @@ export default function DashboardPage() {
     case 'driver':
       return <DriverDashboard user={appUser} />;
     default:
-      // Fallback for any other case
-      return <div>Rol de usuario no reconocido.</div>;
+      return <div>Rol de usuario no reconocido. Contacta a soporte.</div>;
   }
 }
