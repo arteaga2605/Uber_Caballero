@@ -18,6 +18,14 @@ const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | '
     cancelled: 'destructive'
 };
 
+const statusTranslations: { [key: string]: string } = {
+    pending: 'pendiente',
+    active: 'activo',
+    'in-transit': 'en tránsito',
+    completed: 'completado',
+    cancelled: 'cancelado'
+};
+
 export default function ClientDashboard({ user }: ClientDashboardProps) {
   const clientFreights = allFreights.filter((f) => f.clientId === user.id);
 
@@ -25,13 +33,13 @@ export default function ClientDashboard({ user }: ClientDashboardProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Welcome, {user.name}!</h1>
-          <p className="text-muted-foreground">Here's an overview of your freight activity.</p>
+          <h1 className="text-3xl font-bold">¡Bienvenido, {user.name}!</h1>
+          <p className="text-muted-foreground">Aquí tienes un resumen de tu actividad de carga.</p>
         </div>
         <Link href="/freight/new" passHref>
           <Button>
             <PlusCircle className="mr-2 h-4 w-4" />
-            Post New Freight
+            Publicar Nueva Carga
           </Button>
         </Link>
       </div>
@@ -39,46 +47,46 @@ export default function ClientDashboard({ user }: ClientDashboardProps) {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Freights</CardTitle>
+            <CardTitle className="text-sm font-medium">Cargas Activas</CardTitle>
             <Truck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
               {clientFreights.filter((f) => f.status === 'in-transit' || f.status === 'active').length}
             </div>
-            <p className="text-xs text-muted-foreground">Shipments currently in progress</p>
+            <p className="text-xs text-muted-foreground">Envíos actualmente en curso</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Pending Bids</CardTitle>
+            <CardTitle className="text-sm font-medium">Ofertas Pendientes</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
               {clientFreights.filter((f) => f.status === 'pending').length}
             </div>
-            <p className="text-xs text-muted-foreground">Awaiting driver selection</p>
+            <p className="text-xs text-muted-foreground">Esperando selección de conductor</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completed Trips</CardTitle>
+            <CardTitle className="text-sm font-medium">Viajes Completados</CardTitle>
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
               {clientFreights.filter((f) => f.status === 'completed').length}
             </div>
-            <p className="text-xs text-muted-foreground">Successfully delivered shipments</p>
+            <p className="text-xs text-muted-foreground">Envíos entregados con éxito</p>
           </CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Your Freights</CardTitle>
-          <CardDescription>A list of your recent freight postings.</CardDescription>
+          <CardTitle>Tus Cargas</CardTitle>
+          <CardDescription>Una lista de tus publicaciones de carga recientes.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -96,17 +104,17 @@ export default function ClientDashboard({ user }: ClientDashboardProps) {
                     <div>
                       <p className="font-semibold">{freight.title}</p>
                       <p className="text-sm text-muted-foreground">
-                        {freight.origin} to {freight.destination}
+                        {freight.origin} a {freight.destination}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                       <Badge variant={statusColors[freight.status]} className="capitalize">{freight.status.replace('-', ' ')}</Badge>
-                       {driver && <p className="text-sm text-muted-foreground mt-1">Driver: {driver.name}</p>}
+                       <Badge variant={statusColors[freight.status]} className="capitalize">{statusTranslations[freight.status]}</Badge>
+                       {driver && <p className="text-sm text-muted-foreground mt-1">Conductor: {driver.name}</p>}
                     </div>
                     <Link href={`/freight/${freight.id}`} passHref>
-                      <Button variant="outline">View</Button>
+                      <Button variant="outline">Ver</Button>
                     </Link>
                   </div>
                 </div>

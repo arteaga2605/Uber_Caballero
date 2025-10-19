@@ -10,26 +10,26 @@ export default function LoginPage() {
           <h1 className="text-3xl font-bold text-primary">FreightLink</h1>
         </div>
         <p className="text-muted-foreground">
-          The smart way to manage your freight.
+          La forma inteligente de gestionar su carga.
         </p>
       </div>
       <div className="mt-8 w-full max-w-sm">
         <UserAuthForm />
       </div>
       <p className="mt-8 px-8 text-center text-sm text-muted-foreground">
-        By clicking continue, you agree to our{' '}
+        Al hacer clic en continuar, aceptas nuestros{' '}
         <a
           href="#"
           className="underline underline-offset-4 hover:text-primary"
         >
-          Terms of Service
+          Términos de Servicio
         </a>{' '}
-        and{' '}
+        y{' '}
         <a
           href="#"
           className="underline underline-offset-4 hover:text-primary"
         >
-          Privacy Policy
+          Política de Privacidad
         </a>
         .
       </p>

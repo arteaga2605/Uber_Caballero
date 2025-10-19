@@ -4,11 +4,11 @@ export default function SettingsPage() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Settings</CardTitle>
-                <CardDescription>Manage your account and platform settings.</CardDescription>
+                <CardTitle>Configuración</CardTitle>
+                <CardDescription>Gestiona tu cuenta y la configuración de la plataforma.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-center text-muted-foreground py-12">Account and application settings will be here. Admins will be able to set commission rates.</p>
+                <p className="text-center text-muted-foreground py-12">La configuración de la cuenta y la aplicación estará aquí. Los administradores podrán establecer las tasas de comisión.</p>
             </CardContent>
         </Card>
     );

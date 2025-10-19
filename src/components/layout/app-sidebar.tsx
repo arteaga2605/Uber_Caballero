@@ -37,24 +37,31 @@ const getInitials = (name: string) => {
 
 const navItems = {
   admin: [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/users', label: 'Users', icon: Users },
-    { href: '/freights', label: 'Freights', icon: Truck },
-    { href: '/settings', label: 'Settings', icon: Settings },
+    { href: '/dashboard', label: 'Panel', icon: LayoutDashboard },
+    { href: '/users', label: 'Usuarios', icon: Users },
+    { href: '/freights', label: 'Cargas', icon: Truck },
+    { href: '/settings', label: 'Configuración', icon: Settings },
   ],
   client: [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/freight/new', label: 'Post Freight', icon: PlusCircle },
-    { href: '/my-freights', label: 'My Freights', icon: Package },
-    { href: '/profile', label: 'Profile', icon: Users },
+    { href: '/dashboard', label: 'Panel', icon: LayoutDashboard },
+    { href: '/freight/new', label: 'Publicar Carga', icon: PlusCircle },
+    { href: '/my-freights', label: 'Mis Cargas', icon: Package },
+    { href: '/profile', label: 'Perfil', icon: Users },
   ],
   driver: [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/available-freights', label: 'Available Freights', icon: List },
-    { href: '/my-bids', label: 'My Bids', icon: Gavel },
-    { href: '/profile', label: 'Profile', icon: Users },
+    { href: '/dashboard', label: 'Panel', icon: LayoutDashboard },
+    { href: '/available-freights', label: 'Cargas Disponibles', icon: List },
+    { href: '/my-bids', label: 'Mis Ofertas', icon: Gavel },
+    { href: '/profile', label: 'Perfil', icon: Users },
   ],
 };
+
+const roleTranslations: { [key: string]: string } = {
+  admin: 'Administrador',
+  client: 'Cliente',
+  driver: 'Conductor'
+};
+
 
 export function AppSidebar({ user }: AppSidebarProps) {
   const items = navItems[user.role];
@@ -95,7 +102,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
             <span className="truncate font-semibold">{user.name}</span>
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <RoleIcon className="size-3" />
-              <span className="capitalize">{user.role}</span>
+              <span className="capitalize">{roleTranslations[user.role]}</span>
             </div>
           </div>
           <LogoutButton />

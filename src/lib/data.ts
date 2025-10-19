@@ -7,8 +7,8 @@ const driverAvatar1 = PlaceHolderImages.find(p => p.id === 'driver-avatar-1')?.i
 const driverAvatar2 = PlaceHolderImages.find(p => p.id === 'driver-avatar-2')?.imageUrl || '';
 
 export const users: User[] = [
-  { id: 'user-admin', name: 'Admin User', email: 'admin@freightlink.com', avatarUrl: adminAvatar, role: 'admin', rating: 5, reviews: 10 },
-  { id: 'user-client-1', name: 'Global Imports Inc.', email: 'contact@globalimports.com', avatarUrl: clientAvatar, role: 'client', rating: 4.8, reviews: 45 },
+  { id: 'user-admin', name: 'Usuario Admin', email: 'admin@freightlink.com', avatarUrl: adminAvatar, role: 'admin', rating: 5, reviews: 10 },
+  { id: 'user-client-1', name: 'Importaciones Globales Inc.', email: 'contacto@importacionesglobales.com', avatarUrl: clientAvatar, role: 'client', rating: 4.8, reviews: 45 },
   { id: 'user-driver-1', name: 'Juan Pérez', email: 'juan.perez@transport.com', avatarUrl: driverAvatar1, role: 'driver', rating: 4.9, reviews: 120 },
   { id: 'user-driver-2', name: 'Maria Rodriguez', email: 'maria.r@fastmovers.com', avatarUrl: driverAvatar2, role: 'driver', rating: 4.7, reviews: 85 },
 ];
@@ -17,13 +17,13 @@ export const freights: Freight[] = [
   {
     id: 'freight-1',
     clientId: 'user-client-1',
-    title: 'Electronics from Port to Warehouse',
-    description: 'Urgent delivery of 2 pallets of consumer electronics. Handle with care.',
-    type: 'Electronics',
+    title: 'Electrónica desde Puerto a Almacén',
+    description: 'Entrega urgente de 2 palets de electrónica de consumo. Manejar con cuidado.',
+    type: 'Electrónica',
     weight: 500,
-    dimensions: '1.2m x 1m x 1.5m per pallet',
-    origin: 'Port of Valencia, Spain',
-    destination: 'Logistics Park, Madrid, Spain',
+    dimensions: '1.2m x 1m x 1.5m por palet',
+    origin: 'Puerto de Valencia, España',
+    destination: 'Parque Logístico, Madrid, España',
     pickupDate: '2024-08-15',
     deliveryDate: '2024-08-16',
     status: 'pending',
@@ -33,13 +33,13 @@ export const freights: Freight[] = [
     clientId: 'user-client-1',
     driverId: 'user-driver-1',
     winningBidId: 'bid-3',
-    title: 'Frozen Goods',
-    description: 'Requires refrigerated truck. Temperature must be kept at -18°C.',
-    type: 'Perishables',
+    title: 'Mercancías Congeladas',
+    description: 'Requiere camión refrigerado. La temperatura debe mantenerse a -18°C.',
+    type: 'Perecederos',
     weight: 2000,
-    dimensions: 'Full truck load',
-    origin: 'Murcia, Spain',
-    destination: 'Paris, France',
+    dimensions: 'Carga completa de camión',
+    origin: 'Murcia, España',
+    destination: 'París, Francia',
     pickupDate: '2024-08-10',
     deliveryDate: '2024-08-12',
     status: 'in-transit',
@@ -51,12 +51,12 @@ export const freights: Freight[] = [
     driverId: 'user-driver-2',
     winningBidId: 'bid-4',
     title: 'Textiles',
-    description: '10 boxes of clothing.',
-    type: 'General Goods',
+    description: '10 cajas de ropa.',
+    type: 'Mercancía General',
     weight: 300,
-    dimensions: '10 boxes of 50x50x50cm',
-    origin: 'Barcelona, Spain',
-    destination: 'Lisbon, Portugal',
+    dimensions: '10 cajas de 50x50x50cm',
+    origin: 'Barcelona, España',
+    destination: 'Lisboa, Portugal',
     pickupDate: '2024-08-01',
     deliveryDate: '2024-08-03',
     status: 'completed',
@@ -71,9 +71,9 @@ export const bids: Bid[] = [
 ];
 
 export const messages: Message[] = [
-    { id: 'msg-1', freightId: 'freight-2', senderId: 'user-client-1', content: 'Hi Juan, any update on the ETA?', timestamp: new Date(Date.now() - 7200000).toISOString() },
-    { id: 'msg-2', freightId: 'freight-2', senderId: 'user-driver-1', content: 'Hello! Everything on schedule. I should be in Paris tomorrow morning.', timestamp: new Date(Date.now() - 7140000).toISOString() },
-    { id: 'msg-3', freightId: 'freight-2', senderId: 'user-client-1', content: 'Great, thank you!', timestamp: new Date(Date.now() - 7080000).toISOString() },
+    { id: 'msg-1', freightId: 'freight-2', senderId: 'user-client-1', content: 'Hola Juan, ¿alguna actualización sobre la hora de llegada?', timestamp: new Date(Date.now() - 7200000).toISOString() },
+    { id: 'msg-2', freightId: 'freight-2', senderId: 'user-driver-1', content: '¡Hola! Todo según lo previsto. Debería estar en París mañana por la mañana.', timestamp: new Date(Date.now() - 7140000).toISOString() },
+    { id: 'msg-3', freightId: 'freight-2', senderId: 'user-client-1', content: 'Genial, ¡gracias!', timestamp: new Date(Date.now() - 7080000).toISOString() },
 ];
 
 export const getAppUser = (role: UserRole) => users.find(u => u.role === role);

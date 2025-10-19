@@ -27,65 +27,65 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Administrator Dashboard</h1>
-        <p className="text-muted-foreground">Platform overview and management.</p>
+        <h1 className="text-3xl font-bold">Panel de Administrador</h1>
+        <p className="text-muted-foreground">Resumen y gestión de la plataforma.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+            <CardTitle className="text-sm font-medium">Ingresos Totales</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">${totalRevenue.toFixed(2)}</div>
-            <p className="text-xs text-muted-foreground">from completed jobs</p>
+            <p className="text-xs text-muted-foreground">de trabajos completados</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Clients</CardTitle>
+            <CardTitle className="text-sm font-medium">Clientes</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">+{totalClients}</div>
-            <p className="text-xs text-muted-foreground">Total registered clients</p>
+            <p className="text-xs text-muted-foreground">Total de clientes registrados</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Drivers</CardTitle>
+            <CardTitle className="text-sm font-medium">Conductores</CardTitle>
             <Truck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">+{totalDrivers}</div>
-            <p className="text-xs text-muted-foreground">Total registered drivers</p>
+            <p className="text-xs text-muted-foreground">Total de conductores registrados</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Freights</CardTitle>
+            <CardTitle className="text-sm font-medium">Cargas Activas</CardTitle>
             <BarChart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{activeFreights}</div>
-            <p className="text-xs text-muted-foreground">Currently in transit</p>
+            <p className="text-xs text-muted-foreground">Actualmente en tránsito</p>
           </CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent Users</CardTitle>
-          <CardDescription>The latest users to join the platform.</CardDescription>
+          <CardTitle>Usuarios Recientes</CardTitle>
+          <CardDescription>Los últimos usuarios en unirse a la plataforma.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead className="hidden sm:table-cell">Email</TableHead>
-                <TableHead>Role</TableHead>
+                <TableHead>Usuario</TableHead>
+                <TableHead className="hidden sm:table-cell">Correo Electrónico</TableHead>
+                <TableHead>Rol</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

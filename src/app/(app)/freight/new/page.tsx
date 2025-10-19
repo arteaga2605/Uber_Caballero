@@ -4,11 +4,11 @@ export default function NewFreightPage() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Post a New Freight</CardTitle>
-                <CardDescription>Fill out the form below to get bids from our network of drivers.</CardDescription>
+                <CardTitle>Publicar una Nueva Carga</CardTitle>
+                <CardDescription>Completa el formulario para recibir ofertas de nuestra red de conductores.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-center text-muted-foreground py-12">A form to post new freight will be here.</p>
+                <p className="text-center text-muted-foreground py-12">Un formulario para publicar nuevas cargas estará aquí.</p>
             </CardContent>
         </Card>
     );

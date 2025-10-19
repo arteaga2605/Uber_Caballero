@@ -15,7 +15,7 @@ export function Header({ user }: HeaderProps) {
         <SidebarTrigger />
       </div>
       <div className="flex-1" />
-      <Button variant="ghost" size="icon" aria-label="Notifications">
+      <Button variant="ghost" size="icon" aria-label="Notificaciones">
         <Bell className="h-5 w-5" />
       </Button>
       <UserNav user={user} />

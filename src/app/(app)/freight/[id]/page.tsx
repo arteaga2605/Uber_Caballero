@@ -31,32 +31,32 @@ export default function FreightDetailPage({ params }: { params: { id: string } }
             <div className="lg:col-span-2 space-y-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Freight Details</CardTitle>
+                        <CardTitle>Detalles de la Carga</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-6 sm:grid-cols-2">
-                        <InfoItem icon={MapPin} label="Route" value={`${freight.origin} → ${freight.destination}`} />
-                        <InfoItem icon={Calendar} label="Pickup Date" value={new Date(freight.pickupDate).toLocaleDateString()} />
-                        <InfoItem icon={Truck} label="Type" value={freight.type} />
-                        <InfoItem icon={Calendar} label="Delivery Date" value={new Date(freight.deliveryDate).toLocaleDateString()} />
-                        <InfoItem icon={Weight} label="Weight" value={`${freight.weight} kg`} />
-                        <InfoItem icon={Box} label="Dimensions" value={freight.dimensions} />
+                        <InfoItem icon={MapPin} label="Ruta" value={`${freight.origin} → ${freight.destination}`} />
+                        <InfoItem icon={Calendar} label="Fecha de Recogida" value={new Date(freight.pickupDate).toLocaleDateString()} />
+                        <InfoItem icon={Truck} label="Tipo" value={freight.type} />
+                        <InfoItem icon={Calendar} label="Fecha de Entrega" value={new Date(freight.deliveryDate).toLocaleDateString()} />
+                        <InfoItem icon={Weight} label="Peso" value={`${freight.weight} kg`} />
+                        <InfoItem icon={Box} label="Dimensiones" value={freight.dimensions} />
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Bidding</CardTitle>
-                        <CardDescription>Review bids or place your own.</CardDescription>
+                        <CardTitle>Ofertas</CardTitle>
+                        <CardDescription>Revisa las ofertas o haz la tuya.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-center text-muted-foreground py-12">Bidding, chat, and tracking components will be here.</p>
+                        <p className="text-center text-muted-foreground py-12">Los componentes de ofertas, chat y seguimiento estarán aquí.</p>
                     </CardContent>
                 </Card>
             </div>
             <div className="lg:col-span-1 space-y-6">
                  <Card>
                     <CardHeader>
-                        <CardTitle>Client Information</CardTitle>
+                        <CardTitle>Información del Cliente</CardTitle>
                     </CardHeader>
                     <CardContent>
                         {client && (
@@ -67,7 +67,7 @@ export default function FreightDetailPage({ params }: { params: { id: string } }
                                 </Avatar>
                                 <div>
                                     <p className="font-semibold">{client.name}</p>
-                                    <p className="text-sm text-muted-foreground">Client</p>
+                                    <p className="text-sm text-muted-foreground">Cliente</p>
                                 </div>
                             </div>
                         )}
@@ -75,8 +75,8 @@ export default function FreightDetailPage({ params }: { params: { id: string } }
                 </Card>
                 <Card>
                     <CardHeader>
-                        <CardTitle>Current Bids</CardTitle>
-                        <CardDescription>{freightBids.length} bids placed</CardDescription>
+                        <CardTitle>Ofertas Actuales</CardTitle>
+                        <CardDescription>{freightBids.length} ofertas realizadas</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {freightBids.map(bid => {
@@ -92,14 +92,14 @@ export default function FreightDetailPage({ params }: { params: { id: string } }
                                         )}
                                         <div>
                                             <p className="text-sm font-medium">{driver?.name}</p>
-                                            <p className="text-xs text-muted-foreground">Rating: {driver?.rating}/5</p>
+                                            <p className="text-xs text-muted-foreground">Calificación: {driver?.rating}/5</p>
                                         </div>
                                     </div>
                                     <p className="text-sm font-semibold">${bid.amount}</p>
                                 </div>
                             )
                         })}
-                        {freightBids.length === 0 && <p className="text-sm text-center text-muted-foreground py-4">No bids yet.</p>}
+                        {freightBids.length === 0 && <p className="text-sm text-center text-muted-foreground py-4">Aún no hay ofertas.</p>}
                     </CardContent>
                 </Card>
             </div>

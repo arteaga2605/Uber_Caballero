@@ -4,11 +4,11 @@ export default function AvailableFreightsPage() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Available Freights</CardTitle>
-                <CardDescription>Browse and bid on available jobs.</CardDescription>
+                <CardTitle>Cargas Disponibles</CardTitle>
+                <CardDescription>Explora y oferta en los trabajos disponibles.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-center text-muted-foreground py-12">Available freights will be listed here.</p>
+                <p className="text-center text-muted-foreground py-12">Las cargas disponibles se listarán aquí.</p>
             </CardContent>
         </Card>
     );

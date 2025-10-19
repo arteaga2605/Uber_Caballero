@@ -34,7 +34,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
         onClick={() => handleLogin('client')}
       >
         <User className="mr-2 h-4 w-4" />
-        {isLoading === 'client' ? 'Redirecting...' : 'Continue as Client'}
+        {isLoading === 'client' ? 'Redirigiendo...' : 'Continuar como Cliente'}
       </Button>
       <Button
         variant="outline"
@@ -43,7 +43,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
         onClick={() => handleLogin('driver')}
       >
         <HardHat className="mr-2 h-4 w-4" />
-        {isLoading === 'driver' ? 'Redirecting...' : 'Continue as Driver'}
+        {isLoading === 'driver' ? 'Redirigiendo...' : 'Continuar como Conductor'}
       </Button>
       <Button
         variant="outline"
@@ -52,7 +52,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
         onClick={() => handleLogin('admin')}
       >
         <Shield className="mr-2 h-4 w-4" />
-        {isLoading === 'admin' ? 'Redirecting...' : 'Continue as Administrator'}
+        {isLoading === 'admin' ? 'Redirigiendo...' : 'Continuar como Administrador'}
       </Button>
     </div>
   );

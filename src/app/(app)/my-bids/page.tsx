@@ -4,11 +4,11 @@ export default function MyBidsPage() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>My Bids</CardTitle>
-                <CardDescription>Track the status of your bids.</CardDescription>
+                <CardTitle>Mis Ofertas</CardTitle>
+                <CardDescription>Sigue el estado de tus ofertas.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-center text-muted-foreground py-12">A list of your active and past bids will be here.</p>
+                <p className="text-center text-muted-foreground py-12">Aquí se mostrará una lista de tus ofertas activas y pasadas.</p>
             </CardContent>
         </Card>
     );

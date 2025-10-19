@@ -53,20 +53,20 @@ export function UserNav({ user }: UserNavProps) {
           <Link href="/profile" passHref>
             <DropdownMenuItem>
               <UserIcon className="mr-2 h-4 w-4" />
-              <span>Profile</span>
+              <span>Perfil</span>
             </DropdownMenuItem>
           </Link>
           <Link href="/settings" passHref>
             <DropdownMenuItem>
               <Settings className="mr-2 h-4 w-4" />
-              <span>Settings</span>
+              <span>Configuración</span>
             </DropdownMenuItem>
           </Link>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => startTransition(() => logout())} disabled={isPending}>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>{isPending ? 'Logging out...' : 'Log out'}</span>
+          <span>{isPending ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -4,11 +4,11 @@ export default function MyFreightsPage() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>My Freights</CardTitle>
-                <CardDescription>Manage all your freight postings.</CardDescription>
+                <CardTitle>Mis Cargas</CardTitle>
+                <CardDescription>Gestiona todas tus publicaciones de cargas.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-center text-muted-foreground py-12">A list of all your freights will be here.</p>
+                <p className="text-center text-muted-foreground py-12">Aquí se mostrará una lista de todas tus cargas.</p>
             </CardContent>
         </Card>
     );

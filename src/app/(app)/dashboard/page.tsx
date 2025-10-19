@@ -10,7 +10,7 @@ export default function DashboardPage() {
   const user = users.find((u) => u.role === role);
 
   if (!user) {
-    return <div>User not found</div>;
+    return <div>Usuario no encontrado</div>;
   }
 
   switch (role) {
@@ -21,6 +21,6 @@ export default function DashboardPage() {
     case 'driver':
       return <DriverDashboard user={user} />;
     default:
-      return <div>Invalid user role</div>;
+      return <div>Rol de usuario inválido</div>;
   }
 }

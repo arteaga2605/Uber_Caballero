@@ -4,11 +4,11 @@ export default function UsersPage() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Manage Users</CardTitle>
-                <CardDescription>View and manage all clients and drivers.</CardDescription>
+                <CardTitle>Gestionar Usuarios</CardTitle>
+                <CardDescription>Ver y gestionar todos los clientes y conductores.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-center text-muted-foreground py-12">A table of all users will be here.</p>
+                <p className="text-center text-muted-foreground py-12">Aquí se mostrará una tabla con todos los usuarios.</p>
             </CardContent>
         </Card>
     );

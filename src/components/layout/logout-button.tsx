@@ -16,8 +16,8 @@ export function LogoutButton() {
       className="ml-auto"
       onClick={() => startTransition(() => logout())}
       disabled={isPending}
-      aria-label="Log out"
-      title="Log out"
+      aria-label="Cerrar sesión"
+      title="Cerrar sesión"
     >
       <LogOut className="size-4" />
     </Button>
