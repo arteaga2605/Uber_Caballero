@@ -1,7 +1,7 @@
-import { cookies } from "next/headers";
+'use client';
 import Link from "next/link";
-import { freights as allFreights, bids as allBids, users } from "@/lib/data";
-import type { UserRole } from "@/lib/types";
+import { freights as allFreights, bids as allBids, users as allUsers } from "@/lib/data";
+import { useUser } from "@/firebase";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Gavel, Check, X, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -19,14 +19,20 @@ const getBidStatus = (bidId: string, freight: (typeof allFreights)[0]) => {
 
 
 export default function MyBidsPage() {
-    const role = cookies().get('user-role')?.value as UserRole | undefined;
-    const user = users.find((u) => u.role === role);
+    const { user, isUserLoading } = useUser();
 
-    if (!user) {
-        return <p>Usuario no encontrado.</p>;
+     if (isUserLoading) {
+        return <p>Cargando...</p>;
     }
 
-    const myBids = allBids.filter((b) => b.driverId === user.id).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    if (!user) {
+        return <p>Por favor, inicia sesión para ver tus ofertas.</p>;
+    }
+
+    // TODO: Fetch from Firestore. Using mock data for now.
+    const appUser = allUsers.find(u => u.email === user.email);
+
+    const myBids = appUser ? allBids.filter((b) => b.driverId === appUser.id).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) : [];
 
     return (
         <Card>

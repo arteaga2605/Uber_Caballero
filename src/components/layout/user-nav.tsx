@@ -15,6 +15,7 @@ import type { User } from '@/lib/types';
 import { logout } from '@/app/actions';
 import { useTransition } from 'react';
 import { LogOut, Settings, User as UserIcon } from 'lucide-react';
+import { useAuth } from '@/firebase';
 
 const getInitials = (name: string) => {
   return name
@@ -28,7 +29,16 @@ type UserNavProps = {
 };
 
 export function UserNav({ user }: UserNavProps) {
+  const auth = useAuth();
   const [isPending, startTransition] = useTransition();
+  
+  const handleLogout = () => {
+    startTransition(async () => {
+      await auth.signOut();
+      await logout();
+    });
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -64,7 +74,7 @@ export function UserNav({ user }: UserNavProps) {
           </Link>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => startTransition(() => logout())} disabled={isPending}>
+        <DropdownMenuItem onSelect={handleLogout} disabled={isPending}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>{isPending ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
         </DropdownMenuItem>

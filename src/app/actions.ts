@@ -2,18 +2,12 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import type { UserRole } from '@/lib/types';
-
-export async function login(role: UserRole) {
-  cookies().set('user-role', role, {
-    httpOnly: true,
-    path: '/',
-    maxAge: 60 * 60 * 24 * 7, // 1 week
-  });
-  redirect('/dashboard');
-}
 
 export async function logout() {
+  // Note: Firebase client SDK handles sign-out locally.
+  // This server action is for any server-side cleanup, like clearing cookies.
+  // We'll keep the cookie logic for now as a fallback/example,
+  // but primary auth state will be from Firebase.
   cookies().delete('user-role');
   redirect('/');
 }

@@ -3,18 +3,27 @@ import { logout } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
 import { useTransition } from 'react';
-import { useSidebar } from '@/components/ui/sidebar';
+import { useAuth } from '@/firebase';
+
 
 export function LogoutButton() {
+  const auth = useAuth();
   const [isPending, startTransition] = useTransition();
-  const { state } = useSidebar();
+
+  const handleLogout = () => {
+    startTransition(async () => {
+      await auth.signOut();
+      await logout(); // Server action to clear any server-side session/cookies
+    });
+  };
+
 
   return (
     <Button
       variant="ghost"
       size="icon"
       className="ml-auto"
-      onClick={() => startTransition(() => logout())}
+      onClick={handleLogout}
       disabled={isPending}
       aria-label="Cerrar sesión"
       title="Cerrar sesión"

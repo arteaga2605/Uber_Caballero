@@ -1,59 +1,175 @@
 'use client';
 
 import * as React from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { login } from '@/app/actions';
-import type { UserRole } from '@/lib/types';
-import { User, Shield, HardHat } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/firebase';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from 'firebase/auth';
 
-interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {}
+interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
+  mode: 'login' | 'register';
+}
 
-export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
-  const [isLoading, setIsLoading] = React.useState<UserRole | null>(null);
+const loginSchema = z.object({
+  email: z.string().email('Introduce un correo electrónico válido.'),
+  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
+});
 
-  const handleLogin = async (role: UserRole) => {
-    setIsLoading(role);
+const registerSchema = loginSchema.extend({
+  role: z.enum(['client', 'driver'], {
+    required_error: 'Debes seleccionar un tipo de cuenta.',
+  }),
+});
+
+export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  const formSchema = mode === 'login' ? loginSchema : registerSchema;
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    watch,
+    setValue,
+  } = useForm({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+      role: 'client',
+    },
+  });
+
+  const role = watch('role');
+
+  const onSubmit = async (data: z.infer<typeof formSchema>) => {
+    setIsLoading(true);
     try {
-      await login(role);
-    } catch (error) {
-      // Handle login error, e.g., show a toast
-      console.error('Login failed', error);
-      setIsLoading(null);
+      if (mode === 'register') {
+        if ('role' in data) {
+           await createUserWithEmailAndPassword(auth, data.email, data.password);
+           // TODO: Save user role to Firestore
+        }
+      } else {
+        await signInWithEmailAndPassword(auth, data.email, data.password);
+      }
+      router.push('/dashboard');
+    } catch (error: any) {
+      console.error('Authentication error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error de autenticación',
+        description:
+          error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password'
+            ? 'Correo electrónico o contraseña incorrectos.'
+            : error.code === 'auth/email-already-in-use'
+            ? 'Este correo electrónico ya está registrado.'
+            : 'Ocurrió un error. Por favor, inténtalo de nuevo.',
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const isAnyLoading = isLoading !== null;
-
   return (
-    <div className={cn('grid gap-4', className)} {...props}>
-      <Button
-        variant="outline"
-        type="button"
-        disabled={isAnyLoading}
-        onClick={() => handleLogin('client')}
-      >
-        <User className="mr-2 h-4 w-4" />
-        {isLoading === 'client' ? 'Redirigiendo...' : 'Continuar como Cliente'}
-      </Button>
-      <Button
-        variant="outline"
-        type="button"
-        disabled={isAnyLoading}
-        onClick={() => handleLogin('driver')}
-      >
-        <HardHat className="mr-2 h-4 w-4" />
-        {isLoading === 'driver' ? 'Redirigiendo...' : 'Continuar como Conductor'}
-      </Button>
-      <Button
-        variant="outline"
-        type="button"
-        disabled={isAnyLoading}
-        onClick={() => handleLogin('admin')}
-      >
-        <Shield className="mr-2 h-4 w-4" />
-        {isLoading === 'admin' ? 'Redirigiendo...' : 'Continuar como Administrador'}
-      </Button>
+    <div className={cn('grid gap-6', className)} {...props}>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="grid gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="email">Correo Electrónico</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="nombre@ejemplo.com"
+              autoCapitalize="none"
+              autoComplete="email"
+              autoCorrect="off"
+              disabled={isLoading}
+              {...register('email')}
+            />
+            {errors.email && (
+              <p className="px-1 text-xs text-destructive">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="password">Contraseña</Label>
+            <Input
+              id="password"
+              type="password"
+              disabled={isLoading}
+              {...register('password')}
+            />
+            {errors.password && (
+              <p className="px-1 text-xs text-destructive">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+          {mode === 'register' && (
+            <div className="grid gap-2">
+              <Label>Tipo de Cuenta</Label>
+              <RadioGroup
+                defaultValue={role}
+                onValueChange={(value) => setValue('role', value as 'client' | 'driver')}
+                className="grid grid-cols-2 gap-4"
+                disabled={isLoading}
+              >
+                <div>
+                  <RadioGroupItem value="client" id="client" className="peer sr-only" />
+                  <Label
+                    htmlFor="client"
+                    className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                  >
+                    Cliente
+                  </Label>
+                </div>
+                <div>
+                  <RadioGroupItem
+                    value="driver"
+                    id="driver"
+                    className="peer sr-only"
+                  />
+                  <Label
+                    htmlFor="driver"
+                    className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                  >
+                    Conductor
+                  </Label>
+                </div>
+              </RadioGroup>
+              {errors.role && (
+              <p className="px-1 text-xs text-destructive">
+                {errors.role.message}
+              </p>
+            )}
+            </div>
+          )}
+          <Button disabled={isLoading} className="w-full">
+            {isLoading && (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            )}
+            {mode === 'login' ? 'Iniciar Sesión' : 'Registrarse'}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

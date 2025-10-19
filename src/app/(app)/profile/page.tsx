@@ -1,10 +1,12 @@
-import { cookies } from "next/headers";
-import { users } from "@/lib/data";
+'use client';
+import { users as allUsers } from "@/lib/data";
 import type { UserRole } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Mail, Star, Briefcase, Shield, HardHat, Award } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useUser } from "@/firebase";
+import type { User as AppUser } from "@/lib/types";
 
 const getInitials = (name: string) => {
     return name.split(" ").map((n) => n[0]).join("");
@@ -30,8 +32,20 @@ const RoleIcon = ({ role }: { role: UserRole }) => {
 }
 
 export default function ProfilePage() {
-    const role = cookies().get('user-role')?.value as UserRole | undefined;
-    const user = users.find((u) => u.role === role);
+    const { user, isUserLoading } = useUser();
+
+    if (isUserLoading) {
+        return (
+             <Card>
+                <CardHeader>
+                    <CardTitle>Cargando Perfil...</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-center text-muted-foreground py-12">Cargando información del usuario...</p>
+                </CardContent>
+            </Card>
+        )
+    }
 
     if (!user) {
         return (
@@ -45,6 +59,18 @@ export default function ProfilePage() {
             </Card>
         );
     }
+    
+    // TODO: Fetch from Firestore. Using mock data for now.
+    const appUser: AppUser = allUsers.find(u => u.email === user.email) || {
+        id: user.uid,
+        name: user.email || "Nuevo Usuario",
+        email: user.email!,
+        avatarUrl: '',
+        role: user.email?.includes('driver') ? 'driver' : 'client', // simple logic for now
+        rating: 0,
+        reviews: 0,
+    };
+
 
     return (
         <div className="max-w-4xl mx-auto">
@@ -52,14 +78,14 @@ export default function ProfilePage() {
                 <CardHeader className="text-center">
                     <div className="inline-block mx-auto mb-4">
                         <Avatar className="h-24 w-24 border-4 border-primary">
-                            <AvatarImage src={user.avatarUrl} alt={user.name} />
-                            <AvatarFallback className="text-3xl">{getInitials(user.name)}</AvatarFallback>
+                            <AvatarImage src={appUser.avatarUrl} alt={appUser.name} />
+                            <AvatarFallback className="text-3xl">{getInitials(appUser.name)}</AvatarFallback>
                         </Avatar>
                     </div>
-                    <CardTitle className="text-3xl">{user.name}</CardTitle>
+                    <CardTitle className="text-3xl">{appUser.name}</CardTitle>
                     <CardDescription className="flex items-center justify-center gap-2">
-                        <RoleIcon role={user.role} />
-                        {roleTranslations[user.role]}
+                        <RoleIcon role={appUser.role} />
+                        {roleTranslations[appUser.role]}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -67,14 +93,14 @@ export default function ProfilePage() {
                         <div className="flex items-center gap-3">
                             <Mail className="h-5 w-5 text-muted-foreground" />
                             <span className="text-muted-foreground">Correo Electrónico:</span>
-                            <span className="font-medium">{user.email}</span>
+                            <span className="font-medium">{appUser.email}</span>
                         </div>
                         <div className="flex items-center gap-3">
                             <Star className="h-5 w-5 text-muted-foreground" />
                             <span className="text-muted-foreground">Calificación:</span>
                             <div className="flex items-center gap-1">
-                               <span className="font-medium">{user.rating} / 5</span> 
-                               <span className="text-sm text-muted-foreground">({user.reviews} reseñas)</span>
+                               <span className="font-medium">{appUser.rating} / 5</span> 
+                               <span className="text-sm text-muted-foreground">({appUser.reviews} reseñas)</span>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">

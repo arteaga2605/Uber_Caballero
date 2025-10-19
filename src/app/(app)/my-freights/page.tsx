@@ -1,7 +1,7 @@
-import { cookies } from "next/headers";
+'use client';
 import Link from "next/link";
-import { freights as allFreights, users } from "@/lib/data";
-import type { UserRole } from "@/lib/types";
+import { freights as allFreights, users as allUsers } from "@/lib/data";
+import { useUser } from "@/firebase";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -24,14 +24,20 @@ const statusTranslations: { [key: string]: string } = {
 };
 
 export default function MyFreightsPage() {
-    const role = cookies().get('user-role')?.value as UserRole | undefined;
-    const user = users.find((u) => u.role === role);
+    const { user, isUserLoading } = useUser();
 
-    if (!user) {
-        return <p>Usuario no encontrado.</p>;
+    if (isUserLoading) {
+        return <p>Cargando...</p>;
     }
 
-    const clientFreights = allFreights.filter((f) => f.clientId === user.id);
+    if (!user) {
+        return <p>Por favor, inicia sesión para ver tus cargas.</p>;
+    }
+
+    // TODO: Fetch from Firestore. Using mock data for now.
+    // Find the app user from mock data based on email
+    const appUser = allUsers.find(u => u.email === user.email);
+    const clientFreights = appUser ? allFreights.filter((f) => f.clientId === appUser.id) : [];
 
     return (
         <Card>
@@ -43,7 +49,7 @@ export default function MyFreightsPage() {
                 {clientFreights.length > 0 ? (
                     <div className="space-y-4">
                         {clientFreights.map((freight) => {
-                            const driver = users.find((u) => u.id === freight.driverId);
+                            const driver = allUsers.find((u) => u.id === freight.driverId);
                             return (
                                 <div
                                     key={freight.id}
