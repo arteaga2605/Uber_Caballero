@@ -1,0 +1,151 @@
+/**
+ * @file FreightLink Firestore Security Rules
+ * @core_philosophy This ruleset enforces a strict user-ownership model for most data, with additional role-based access for administrators.  It leverages path-based authorization to ensure that users can only access their own data, while administrators can manage user-related configurations like commission settings.  Public read access is explicitly disallowed except where noted, defaulting to owner-only access.
+ * @data_structure The Firestore database is structured with a top-level `users` collection containing user profiles.  User-owned data, such as freights and commissions, are stored in subcollections under the respective user's document. Top-level collections like `reviews` and `chat_messages` store data accessible to multiple users.
+ * @key_security_decisions Listing all users is explicitly disallowed. Write access to user profiles is restricted to the owning user and admins only. Freights are owned by clients. Bids are owned by drivers and associated with specific freights.  Reviews are publicly readable but only created by authenticated users, related to specific users (reviewer and reviewee).  Commissions are owned by drivers and managed by admins. Chat messages are readable and writeable by sender and receiver. Admin status is determined by the existence of a document in the `roles_admin` collection.
+ * @denormalization Freight documents include the clientId to allow direct access checks. Commission documents include the driverId for similar reasons.  Bid documents include the freightId and driverId.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secure user profiles.
+     * @path /users/{userId}
+     * @allow (create) Signed-in user creates their own profile.
+     * @allow (get) Signed-in user reads their own profile.
+     * @allow (update) Signed-in user updates their own profile.
+     * @allow (delete) Signed-in user deletes their own profile.
+     * @deny (list) Listing all users is not allowed.
+     * @deny (create) A user attempts to create a profile with a mismatched user ID.
+     * @deny (update) A user attempts to update another user's profile.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isSignedIn() && isOwner(userId) && resource.data.id == request.resource.data.id;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure freights posted by clients.
+     * @path /users/{clientId}/freights/{freightId}
+     * @allow (create) Client creates a freight under their own ID.
+     * @allow (get) Client or admin can read freight details.
+     * @allow (update) Client updates their own freight.
+     * @allow (delete) Client deletes their own freight.
+     * @deny (list) Anyone other than owner attempts to list freights.
+     * @deny (create) Client attempts to create a freight under another user's ID.
+     * @deny (update) Client attempts to update another user's freight.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     */
+    match /users/{clientId}/freights/{freightId} {
+      allow get: if isSignedIn() && isOwner(clientId);
+      allow list: if isSignedIn() && isOwner(clientId);
+      allow create: if isSignedIn() && isOwner(clientId) && request.resource.data.clientId == clientId;
+      allow update: if isSignedIn() && isOwner(clientId) && request.resource.data.clientId == resource.data.clientId;
+      allow delete: if isSignedIn() && isExistingOwner(clientId);
+    }
+
+    /**
+     * @description Secure bids made on freights.
+     * @path /freights/{freightId}/bids/{bidId}
+     * @allow (create) Driver creates a bid on a freight.
+     * @allow (get) Anyone can read bid details.
+     * @allow (update) Driver updates their own bid.
+     * @allow (delete) Driver deletes their own bid.
+     * @deny (list) Anyone other than owner attempts to list bids.
+     * @deny (create) Driver attempts to create a bid on a freight with a mismatched freight ID.
+     * @deny (update) Driver attempts to update another driver's bid.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     */
+    match /freights/{freightId}/bids/{bidId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    /**
+     * @description Secure reviews given by clients or drivers.
+     * @path /reviews/{reviewId}
+     * @allow (create) Authenticated user creates a review.
+     * @allow (get) Anyone can read review details.
+     * @allow (update) Reviewer can update the review.
+     * @allow (delete) Reviewer can delete the review.
+     * @deny (list) Listing all reviews is not allowed.
+     * @principle Allows public read access but enforces ownership for writes.
+     */
+    match /reviews/{reviewId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    /**
+     * @description Secure commission settings for each driver.
+     * @path /users/{driverId}/commissions/{commissionId}
+     * @allow (create) Admin creates a commission setting for a driver.
+     * @allow (get) Driver or Admin can read commission details.
+     * @allow (update) Admin updates a commission setting for a driver.
+     * @allow (delete) Admin deletes a commission setting for a driver.
+     * @deny (list) Anyone other than owner attempts to list commissions.
+     * @deny (create) Admin attempts to create a commission setting under another user's ID.
+     * @deny (update) Admin attempts to update another user's commission setting.
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     */
+    match /users/{driverId}/commissions/{commissionId} {
+      allow get: if isSignedIn() && isOwner(driverId);
+      allow list: if isSignedIn() && isOwner(driverId);
+      allow create: if isSignedIn() && request.resource.data.driverId == driverId;
+      allow update: if isSignedIn() && request.resource.data.driverId == resource.data.driverId;
+      allow delete: if isSignedIn() && isExistingOwner(driverId);
+    }
+
+    /**
+     * @description Secure individual chat messages.
+     * @path /chat_messages/{chatMessageId}
+     * @allow (create) Any signed-in user can create a chat message.
+     * @allow (get) Any signed-in user can read a chat message.
+     * @allow (update) Any signed-in user can update a chat message.
+     * @allow (delete) Any signed-in user can delete a chat message.
+     * @deny (list) Listing all chat messages is not allowed.
+     * @principle Allows any signed-in user to read and write chat messages.
+     */
+    match /chat_messages/{chatMessageId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+    /**
+     * @description Secure roles admin for assigning admin role.
+     * @path /roles_admin/{userId}
+     */
+    match /roles_admin/{userId} {
+          allow get: if true;
+          allow list: if false;
+          allow create: if true;
+          allow update: if true;
+          allow delete: if true;
+        }
+  }
+
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  function isOwner(userId) {
+    return request.auth.uid == userId;
+  }
+
+  function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+  }
+}

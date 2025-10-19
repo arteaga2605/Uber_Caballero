@@ -1,0 +1,447 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the FreightLink application, encompassing administrators, clients, and drivers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "userType": {
+          "type": "string",
+          "description": "The type of user: 'admin', 'client', or 'driver'.",
+          "format": "string"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The phone number of the user."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The company name of the user, if applicable."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userType",
+        "firstName",
+        "lastName",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Freight": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Freight",
+      "type": "object",
+      "description": "Represents a freight posting in the FreightLink application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Freight entity."
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Reference to Client. (Relationship: Client 1:N Freight)"
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of freight (e.g., 'electronics', 'furniture')."
+        },
+        "weight": {
+          "type": "number",
+          "description": "The weight of the freight in kilograms."
+        },
+        "dimensions": {
+          "type": "string",
+          "description": "The dimensions of the freight (e.g., '1.2x0.8x1.0 meters')."
+        },
+        "origin": {
+          "type": "string",
+          "description": "The origin location of the freight."
+        },
+        "destination": {
+          "type": "string",
+          "description": "The destination location of the freight."
+        },
+        "pickupDate": {
+          "type": "string",
+          "description": "The desired pickup date for the freight.",
+          "format": "date-time"
+        },
+        "deliveryDate": {
+          "type": "string",
+          "description": "The desired delivery date for the freight.",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "description": "A description for the freight."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the freight was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the freight was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "clientId",
+        "type",
+        "weight",
+        "dimensions",
+        "origin",
+        "destination",
+        "pickupDate",
+        "deliveryDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Bid": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Bid",
+      "type": "object",
+      "description": "Represents a bid made by a driver on a freight.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Bid entity."
+        },
+        "freightId": {
+          "type": "string",
+          "description": "Reference to Freight. (Relationship: Freight 1:N Bid)"
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Reference to Driver. (Relationship: Driver 1:N Bid)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount bid by the driver."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the bid (e.g., 'pending', 'accepted', 'rejected')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the bid was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the bid was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "freightId",
+        "driverId",
+        "amount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Review",
+      "type": "object",
+      "description": "Represents a review given by a client to a driver, or vice-versa.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Review entity."
+        },
+        "reviewerId": {
+          "type": "string",
+          "description": "Reference to User (Client or Driver) who is giving the review. (Relationship: User 1:N Review (as reviewer))"
+        },
+        "revieweeId": {
+          "type": "string",
+          "description": "Reference to User (Client or Driver) who is receiving the review. (Relationship: User 1:N Review (as reviewee))"
+        },
+        "rating": {
+          "type": "number",
+          "description": "The rating given in the review (e.g., 1 to 5 stars)."
+        },
+        "comment": {
+          "type": "string",
+          "description": "The comment provided in the review."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the review was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the review was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "reviewerId",
+        "revieweeId",
+        "rating",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Commission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Commission",
+      "type": "object",
+      "description": "Represents the commission settings for each driver.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Commission entity."
+        },
+        "driverId": {
+          "type": "string",
+          "description": "Reference to Driver. (Relationship: Driver 1:1 Commission)"
+        },
+        "commissionPercentage": {
+          "type": "number",
+          "description": "The commission percentage charged to the driver."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the commission setting was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the commission setting was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "driverId",
+        "commissionPercentage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a single chat message between two users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat message."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to the user who sent the message. (Relationship: User 1:N ChatMessage (as sender))"
+        },
+        "recipientId": {
+          "type": "string",
+          "description": "Reference to the user who received the message. (Relationship: User 1:N ChatMessage (as recipient))"
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the chat message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the message was sent.",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the chat message was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the chat message was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderId",
+        "recipientId",
+        "message",
+        "timestamp",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  Each document represents a user (admin, client, or driver).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{clientId}/freights/{freightId}",
+        "definition": {
+          "entityName": "Freight",
+          "schema": {
+            "$ref": "#/backend/entities/Freight"
+          },
+          "description": "Stores freight postings created by clients.  Each freight is associated with a client via the clientId. Includes denormalized 'clientId' for authorization independence.",
+          "params": [
+            {
+              "name": "clientId",
+              "description": "The unique identifier of the client who created the freight."
+            },
+            {
+              "name": "freightId",
+              "description": "The unique identifier for the freight."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/freights/{freightId}/bids/{bidId}",
+        "definition": {
+          "entityName": "Bid",
+          "schema": {
+            "$ref": "#/backend/entities/Bid"
+          },
+          "description": "Stores bids made on freights.  Each bid is associated with a freight via the freightId and a driver via the driverId. Includes denormalized 'freightId' and 'driverId' for authorization independence.",
+          "params": [
+            {
+              "name": "freightId",
+              "description": "The unique identifier for the freight being bid on."
+            },
+            {
+              "name": "bidId",
+              "description": "The unique identifier for the bid."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/reviews/{reviewId}",
+        "definition": {
+          "entityName": "Review",
+          "schema": {
+            "$ref": "#/backend/entities/Review"
+          },
+          "description": "Stores reviews given by clients or drivers. Each review contains the reviewerId and revieweeId.",
+          "params": [
+            {
+              "name": "reviewId",
+              "description": "The unique identifier for the review."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{driverId}/commissions/{commissionId}",
+        "definition": {
+          "entityName": "Commission",
+          "schema": {
+            "$ref": "#/backend/entities/Commission"
+          },
+          "description": "Stores commission settings for each driver. Each commission is associated with a driver via the driverId. This structure is for admin access and management of commission settings. Includes denormalized 'driverId' for authorization independence.",
+          "params": [
+            {
+              "name": "driverId",
+              "description": "The unique identifier for the driver."
+            },
+            {
+              "name": "commissionId",
+              "description": "The unique identifier for the commission setting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chat_messages/{chatMessageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores individual chat messages.  Each message includes the senderId and recipientId. Segregated collection for all chat messages to enable basic listing and querying.",
+          "params": [
+            {
+              "name": "chatMessageId",
+              "description": "The unique identifier for the chat message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Documents in this collection indicate admin status. Existence of a document indicates the user is an admin.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user who is an admin."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the FreightLink application's requirements for managing users, freights, bids, reviews, commissions, and chat messages, while adhering to the principles of Authorization Independence, Structural Segregation, Access Modeling, and Data Clarity.  Authorization Independence is achieved by denormalizing authorization data where needed. For example, freight documents include the clientId, so security rules can easily determine if a user has access to a freight based on their user ID. This eliminates the need for complex `get()` calls in security rules, ensuring atomic operations and easier debugging.\n\nStructural Segregation is applied by separating user data into a top-level `users` collection, and then using subcollections to represent data owned by each user (e.g., freights posted by clients are stored under `/users/{clientId}/freights/{freightId}`).  This ensures that all documents in a given collection have the same security requirements.  Access Modeling follows a consistent pattern: path-based ownership for user-owned data (e.g., `/users/{userId}/commissions/{commissionId}`), and existence-based global roles (e.g. `/roles_admin/{userId}`). Data Clarity is maintained through explicit state modeling (e.g., the `status` field in the `Bid` entity), predictable schemas, and semantic naming conventions.\n\nSpecifically, QAPs are supported by:\n\n1.  Segregating data based on ownership.  Clients can list their freights securely because freights are stored in a subcollection under their user ID.\n2.  Using path-based rules for user-owned data, allowing secure list operations within the user's scope.\n3.  Using existence-based rules for admin roles, enabling secure administrative functions.\n\nThis structure enables simple, robust, and easily debuggable security rules, minimizing complexity and ensuring security."
+  }
+}
