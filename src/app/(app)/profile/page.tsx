@@ -4,12 +4,9 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Mail, Star, Briefcase, Shield, HardHat, Award } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useUser, useDoc, useMemoFirebase } from "@/firebase";
-import { doc } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { users } from "@/lib/data";
 import type { User as AppUser } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import { redirect } from 'next/navigation';
 
 const getInitials = (name: string) => {
     if (!name) return '';
@@ -36,67 +33,21 @@ const RoleIcon = ({ role }: { role: UserRole }) => {
 }
 
 export default function ProfilePage() {
-    const { user, isUserLoading } = useUser();
-    const firestore = useFirestore();
+    // Usamos un cliente de ejemplo ya que no hay login.
+    const appUser: AppUser | undefined = users.find(u => u.role === 'client');
 
-    const userDocRef = useMemoFirebase(() => {
-        if (!user?.uid || !firestore) return null;
-        return doc(firestore, 'users', user.uid);
-    }, [user?.uid, firestore]);
-
-    const { data: userProfile, isLoading: isProfileLoading } = useDoc<any>(userDocRef);
-
-    if (isUserLoading || (user && isProfileLoading)) {
-        return (
-             <div className="max-w-4xl mx-auto">
-                <Card>
-                    <CardHeader className="text-center">
-                        <div className="inline-block mx-auto mb-4">
-                           <Skeleton className="h-24 w-24 rounded-full" />
-                        </div>
-                        <Skeleton className="h-8 w-48 mx-auto" />
-                        <Skeleton className="h-5 w-32 mx-auto" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="border-t pt-6 space-y-4">
-                            <Skeleton className="h-6 w-full" />
-                            <Skeleton className="h-6 w-full" />
-                            <Skeleton className="h-6 w-full" />
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-        )
-    }
-
-    if (!user) {
-        redirect('/');
-        return null;
-    }
-
-    if (!userProfile) {
+    if (!appUser) {
         return (
             <Card>
                 <CardHeader>
                     <CardTitle>Perfil no encontrado</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-center text-muted-foreground py-12">No se pudo cargar la información del usuario.</p>
+                    <p className="text-center text-muted-foreground py-12">No se pudo cargar la información del usuario de ejemplo.</p>
                 </CardContent>
             </Card>
         );
     }
-    
-    const appUser: AppUser = {
-        id: user.uid,
-        name: `${userProfile.firstName} ${userProfile.lastName}`,
-        email: user.email!,
-        avatarUrl: userProfile.avatarUrl || `https://i.pravatar.cc/150?u=${user.uid}`,
-        role: userProfile.userType as UserRole,
-        rating: userProfile.rating || 0,
-        reviews: userProfile.reviews || 0,
-    };
-
 
     return (
         <div className="max-w-4xl mx-auto">

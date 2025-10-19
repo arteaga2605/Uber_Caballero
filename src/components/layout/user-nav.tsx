@@ -15,9 +15,9 @@ import type { User } from '@/lib/types';
 import { logout } from '@/app/actions';
 import { useTransition } from 'react';
 import { LogOut, Settings, User as UserIcon } from 'lucide-react';
-import { useAuth } from '@/firebase';
 
 const getInitials = (name: string) => {
+  if (!name) return '';
   return name
     .split(' ')
     .map((n) => n[0])
@@ -29,12 +29,10 @@ type UserNavProps = {
 };
 
 export function UserNav({ user }: UserNavProps) {
-  const auth = useAuth();
   const [isPending, startTransition] = useTransition();
   
   const handleLogout = () => {
     startTransition(async () => {
-      await auth.signOut();
       await logout();
     });
   };

@@ -1,12 +1,10 @@
 'use client';
 import Link from "next/link";
 import { freights as allFreights, bids as allBids, users as allUsers } from "@/lib/data";
-import { useUser } from "@/firebase";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Gavel, Check, X, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 
 const getBidStatus = (bidId: string, freight: (typeof allFreights)[0]) => {
     if (freight.status === 'pending') {
@@ -20,30 +18,14 @@ const getBidStatus = (bidId: string, freight: (typeof allFreights)[0]) => {
 
 
 export default function MyBidsPage() {
-    const { user, isUserLoading } = useUser();
+    // Usamos un driver de ejemplo ya que no hay login.
+    const driverUser = allUsers.find(u => u.role === 'driver');
 
-     if (isUserLoading) {
-        return (
-            <Card>
-                <CardHeader>
-                    <Skeleton className="h-8 w-48" />
-                    <Skeleton className="h-4 w-64" />
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <Skeleton className="h-20 w-full" />
-                    <Skeleton className="h-20 w-full" />
-                    <Skeleton className="h-20 w-full" />
-                </CardContent>
-            </Card>
-        );
+    if (!driverUser) {
+        return <p>Usuario conductor de ejemplo no encontrado.</p>;
     }
 
-    if (!user) {
-        return <p>Por favor, inicia sesión para ver tus ofertas.</p>;
-    }
-
-    // TODO: Fetch bids from Firestore where driverId === user.uid
-    const myBids = allBids.filter((b) => b.driverId === user.uid).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    const myBids = allBids.filter((b) => b.driverId === driverUser.id).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
     return (
         <Card>
