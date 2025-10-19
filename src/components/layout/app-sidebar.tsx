@@ -39,8 +39,7 @@ const getInitials = (name: string) => {
 const navItems = {
   admin: [
     { href: '/dashboard', label: 'Panel', icon: LayoutDashboard },
-    { href: '/users', label: 'Usuarios', icon: Users },
-    { href: '/freights', label: 'Cargas', icon: Truck },
+    { href: '/freights', label: 'Plataforma', icon: Truck },
     { href: '/settings', label: 'Configuración', icon: Settings },
   ],
   client: [
