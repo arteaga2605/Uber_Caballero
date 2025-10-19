@@ -7,9 +7,9 @@ const driverAvatar1 = PlaceHolderImages.find(p => p.id === 'driver-avatar-1')?.i
 const driverAvatar2 = PlaceHolderImages.find(p => p.id === 'driver-avatar-2')?.imageUrl || '';
 
 export const users: User[] = [
-  { id: 'user-admin', name: 'Usuario Admin', email: 'admin@freightlink.com', avatarUrl: adminAvatar, role: 'admin', rating: 5, reviews: 10 },
-  { id: 'user-client-1', name: 'Importaciones Globales Inc.', email: 'contacto@importacionesglobales.com', avatarUrl: clientAvatar, role: 'client', rating: 4.8, reviews: 45 },
-  { id: 'user-driver-1', name: 'Juan Pérez', email: 'juan.perez@transport.com', avatarUrl: driverAvatar1, role: 'driver', rating: 4.9, reviews: 120 },
+  { id: 'user-admin', name: 'Admin User', email: 'admin@ejemplo.com', avatarUrl: adminAvatar, role: 'admin', rating: 5, reviews: 10 },
+  { id: 'user-client-1', name: 'Cliente de Ejemplo', email: 'cliente@ejemplo.com', avatarUrl: clientAvatar, role: 'client', rating: 4.8, reviews: 45 },
+  { id: 'user-driver-1', name: 'Conductor de Ejemplo', email: 'conductor@ejemplo.com', avatarUrl: driverAvatar1, role: 'driver', rating: 4.9, reviews: 120 },
   { id: 'user-driver-2', name: 'Maria Rodriguez', email: 'maria.r@fastmovers.com', avatarUrl: driverAvatar2, role: 'driver', rating: 4.7, reviews: 85 },
 ];
 

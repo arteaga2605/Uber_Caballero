@@ -7,7 +7,12 @@ import { users } from '@/lib/data';
 
 export default function DashboardPage() {
   const role = cookies().get('user-role')?.value as UserRole | undefined;
-  const user = users.find((u) => u.role === role);
+  // For client and driver, find the user with the example email. For admin, it's fine.
+  const user = users.find((u) => {
+    if (role === 'client') return u.email === 'cliente@ejemplo.com'
+    if (role === 'driver') return u.email === 'conductor@ejemplo.com'
+    return u.role === role
+  });
 
   if (!user) {
     return <div>Usuario no encontrado</div>;

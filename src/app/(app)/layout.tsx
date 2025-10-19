@@ -15,7 +15,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     redirect('/');
   }
 
-  const user = users.find((u) => u.role === role);
+  const user = users.find((u) => {
+    if (role === 'client') return u.email === 'cliente@ejemplo.com'
+    if (role === 'driver') return u.email === 'conductor@ejemplo.com'
+    return u.role === role
+  });
 
   if (!user) {
     // This case might happen if the cookie is stale or manipulated
