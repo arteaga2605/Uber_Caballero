@@ -12,11 +12,12 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
 } from 'firebase/auth';
+import { setDoc, doc, serverTimestamp } from 'firebase/firestore';
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
   mode: 'login' | 'register';
@@ -31,10 +32,14 @@ const registerSchema = loginSchema.extend({
   role: z.enum(['client', 'driver'], {
     required_error: 'Debes seleccionar un tipo de cuenta.',
   }),
+  name: z.string().min(2, 'El nombre es requerido.'),
 });
+
+type FormSchema = z.infer<typeof loginSchema> | z.infer<typeof registerSchema>;
 
 export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -47,25 +52,42 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
     formState: { errors },
     watch,
     setValue,
-  } = useForm({
+  } = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
       password: '',
-      role: 'client',
+      ...(mode === 'register' && { name: '', role: 'client' }),
     },
   });
 
-  const role = watch('role');
+  const role = mode === 'register' ? watch('role' as 'role') : undefined;
 
-  const onSubmit = async (data: z.infer<typeof formSchema>) => {
+  const onSubmit = async (data: FormSchema) => {
     setIsLoading(true);
     try {
-      if (mode === 'register') {
-        if ('role' in data) {
-           await createUserWithEmailAndPassword(auth, data.email, data.password);
-           // TODO: Save user role to Firestore
-        }
+      if (mode === 'register' && 'role' in data && 'name' in data) {
+        const userCredential = await createUserWithEmailAndPassword(
+          auth,
+          data.email,
+          data.password
+        );
+        const user = userCredential.user;
+
+        // Save user profile to Firestore
+        await setDoc(doc(firestore, 'users', user.uid), {
+          id: user.uid,
+          userType: data.role,
+          firstName: data.name.split(' ')[0] || '',
+          lastName: data.name.split(' ').slice(1).join(' ') || '',
+          email: user.email,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          // Add other fields from your 'User' entity in backend.json with default values
+          phoneNumber: '',
+          companyName: '',
+        });
+        
       } else {
         await signInWithEmailAndPassword(auth, data.email, data.password);
       }
@@ -76,7 +98,7 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
         variant: 'destructive',
         title: 'Error de autenticación',
         description:
-          error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password'
+          error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential'
             ? 'Correo electrónico o contraseña incorrectos.'
             : error.code === 'auth/email-already-in-use'
             ? 'Este correo electrónico ya está registrado.'
@@ -91,6 +113,23 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
     <div className={cn('grid gap-6', className)} {...props}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="grid gap-4">
+          {mode === 'register' && (
+             <div className="grid gap-2">
+                <Label htmlFor="name">Nombre Completo</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="John Doe"
+                  disabled={isLoading}
+                  {...register('name')}
+                />
+                {errors.name && (
+                  <p className="px-1 text-xs text-destructive">
+                    {(errors as any).name.message}
+                  </p>
+                )}
+             </div>
+          )}
           <div className="grid gap-2">
             <Label htmlFor="email">Correo Electrónico</Label>
             <Input
@@ -157,7 +196,7 @@ export function UserAuthForm({ className, mode, ...props }: UserAuthFormProps) {
               </RadioGroup>
               {errors.role && (
               <p className="px-1 text-xs text-destructive">
-                {errors.role.message}
+                {(errors as any).role.message}
               </p>
             )}
             </div>

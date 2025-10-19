@@ -3,31 +3,59 @@ import type { UserRole } from '@/lib/types';
 import AdminDashboard from '@/components/dashboard/admin-dashboard';
 import ClientDashboard from '@/components/dashboard/client-dashboard';
 import DriverDashboard from '@/components/dashboard/driver-dashboard';
-import { users } from '@/lib/data';
-import { useUser } from '@/firebase';
+import { useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { redirect } from 'next/navigation';
+import { doc, getFirestore } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { User as AppUser } from '@/lib/types';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
+  const firestore = getFirestore();
 
-  if (isUserLoading) {
-    return <div>Cargando...</div>;
+  const userDocRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+  
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<any>(userDocRef);
+
+  if (isUserLoading || isProfileLoading) {
+    return (
+        <div className="space-y-6">
+            <div className="flex justify-between items-center">
+                <Skeleton className="h-9 w-64" />
+                <Skeleton className="h-10 w-48" />
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <Skeleton className="h-28 w-full" />
+                <Skeleton className="h-28 w-full" />
+                <Skeleton className="h-28 w-full" />
+            </div>
+            <Skeleton className="h-96 w-full" />
+        </div>
+    );
   }
 
   if (!user) {
     redirect('/');
   }
 
-  // TODO: Replace with user profile from Firestore
-  const appUser = users.find((u) => u.email === user.email);
-  
-  // This is a temporary fallback for newly registered users not in `data.ts`
-  if (!appUser) {
-      if (user.email?.includes('cliente')) return <ClientDashboard user={{id: user.uid, name: user.email!, email: user.email!, avatarUrl: '', role: 'client', rating: 0, reviews: 0}} />;
-      if (user.email?.includes('conductor')) return <DriverDashboard user={{id: user.uid, name: user.email!, email: user.email!, avatarUrl: '', role: 'driver', rating: 0, reviews: 0}} />;
-      if (user.email?.includes('admin')) return <AdminDashboard />;
-       return <ClientDashboard user={{id: user.uid, name: user.email!, email: user.email!, avatarUrl: '', role: 'client', rating: 0, reviews: 0}} />;
+  if (!userProfile) {
+    // Handle case where user is authenticated but profile is not found
+    return <div>Error: Perfil de usuario no encontrado.</div>
   }
+
+  const appUser: AppUser = {
+      id: user.uid,
+      name: `${userProfile.firstName} ${userProfile.lastName}`,
+      email: user.email!,
+      avatarUrl: userProfile.avatarUrl || '',
+      role: userProfile.userType as UserRole,
+      rating: userProfile.rating || 0,
+      reviews: userProfile.reviews || 0,
+  };
+
 
   switch (appUser.role) {
     case 'admin':

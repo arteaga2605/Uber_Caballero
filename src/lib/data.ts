@@ -6,6 +6,7 @@ const clientAvatar = PlaceHolderImages.find(p => p.id === 'client-avatar')?.imag
 const driverAvatar1 = PlaceHolderImages.find(p => p.id === 'driver-avatar-1')?.imageUrl || '';
 const driverAvatar2 = PlaceHolderImages.find(p => p.id === 'driver-avatar-2')?.imageUrl || '';
 
+// Mock users are now only for fallback or reference, authentication is handled by Firebase.
 export const users: User[] = [
   { id: 'user-admin', name: 'Admin User', email: 'admin@ejemplo.com', avatarUrl: adminAvatar, role: 'admin', rating: 5, reviews: 10 },
   { id: 'user-client-1', name: 'Cliente de Ejemplo', email: 'cliente@ejemplo.com', avatarUrl: clientAvatar, role: 'client', rating: 4.8, reviews: 45 },
@@ -13,6 +14,7 @@ export const users: User[] = [
   { id: 'user-driver-2', name: 'Maria Rodriguez', email: 'maria.r@fastmovers.com', avatarUrl: driverAvatar2, role: 'driver', rating: 4.7, reviews: 85 },
 ];
 
+// Mock data will be replaced by Firestore data.
 export const freights: Freight[] = [
   {
     id: 'freight-1',
@@ -75,5 +77,3 @@ export const messages: Message[] = [
     { id: 'msg-2', freightId: 'freight-2', senderId: 'user-driver-1', content: '¡Hola! Todo según lo previsto. Debería estar en París mañana por la mañana.', timestamp: new Date(Date.now() - 7140000).toISOString() },
     { id: 'msg-3', freightId: 'freight-2', senderId: 'user-client-1', content: 'Genial, ¡gracias!', timestamp: new Date(Date.now() - 7080000).toISOString() },
 ];
-
-export const getAppUser = (role: UserRole) => users.find(u => u.role === role);
